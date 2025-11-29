@@ -1,0 +1,27 @@
+apiVersion: v1
+data:
+  pyfile: "from collections import deque\ndef handler(input: dict, context: object)
+    -> dict[str, any]:\n    #print(f'Context: {context.env}')\n\n    mem_total = input.get(\"virtual_memory-total\",
+    1)\n    mem_buffers = input.get(\"virtual_memory-buffers\", 0)\n    mem_cached
+    = input.get(\"virtual_memory-cached\", 0)\n\n    caching_percent = ((mem_buffers
+    + mem_cached) / mem_total) * 100\n\n    bytes_sent = input.get(\"net_io_counters_eth0-bytes_sent\",
+    0)\n    bytes_recv = input.get(\"net_io_counters_eth0-bytes_recv\", 0)\n    total_traffic
+    = bytes_sent + bytes_recv\n\n    if total_traffic > 0:\n        traffic_percent
+    = (bytes_sent / total_traffic) * 100\n    else:\n        traffic_percent = 0.0\n\n
+    \   CPUs = {key: value for key, value in input.items() if 'cpu_percent-' in key}\n\n
+    \   CPULastMinute = context.env.get(\"CPULastMinute\", {})\n    \n    window_size
+    = 12 # i used 12 here beacuse this code runs every 5 seconds\n    for cpu, value
+    in CPUs.items():\n        if cpu not in CPULastMinute:\n            CPULastMinute[cpu]
+    = deque(maxlen=window_size)\n        CPULastMinute[cpu].append(value)\n\n    context.env
+    = {\n        \"CPULastMinute\": CPULastMinute\n    }\n\n    res = {\n        \"percent-memory-cache\":
+    caching_percent,\n        \"percent-network-egress\": traffic_percent,\n    }\n\n
+    \   for cpu, value in CPULastMinute.items():\n        cpu_num = cpu.split('-')[1]\n
+    \       res[f\"avg-util-cpu{cpu_num}-60sec\"] = sum(value) / len(value) if len(value)
+    > 0 else 0\n\n    #print(f'Return: {res}')\n    return res\n\n"
+kind: ConfigMap
+metadata:
+  creationTimestamp: "2025-11-29T19:32:01Z"
+  name: pyfile
+  namespace: caiocunha
+  resourceVersion: "26247333"
+  uid: a1e7a932-f325-48e7-bbb5-ea848d740afc

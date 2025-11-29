@@ -1,0 +1,10 @@
+apiVersion: v1
+data:
+  REDIS_OUTPUT_KEY: 2020006434-proj3-output
+kind: ConfigMap
+metadata:
+  creationTimestamp: "2025-11-28T20:58:03Z"
+  name: outputkey
+  namespace: caiocunha
+  resourceVersion: "25783850"
+  uid: f52add24-5567-4b33-ad16-9624e01bd552

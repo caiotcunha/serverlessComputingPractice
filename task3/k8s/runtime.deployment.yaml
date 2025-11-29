@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: serverless-redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: serverless-redis
+  template:
+    metadata:
+      labels:
+        app: serverless-redis
+    spec:
+      containers:
+      - name: serverless-redis
+        image: caiotcunha/serverless-redis:v1
+        imagePullPolicy: Always
+        resources:
+          requests:
+            cpu: 100m
+            memory: 250M
+        volumeMounts:
+        - name: pyfile
+          mountPath: "/opt/usermodule.py"
+          subPath: pyfile
+        - name: zipfile
+          mountPath: "/opt/zipfile.zip"
+          subPath: zipfile.zip
+        env:
+        - name: REDIS_HOST
+          value: "192.168.121.171"
+        - name: REDIS_PORT
+          value: "6379"
+        - name: REDIS_INPUT_KEY
+          valueFrom:
+            configMapKeyRef:
+              name: redis-config
+              key: REDIS_INPUT_KEY
+        - name: REDIS_OUTPUT_KEY
+          valueFrom:
+            configMapKeyRef:
+              name: outputkey
+              key: REDIS_OUTPUT_KEY
+        - name: REDIS_MONITORING_PERIOD
+          valueFrom:
+            configMapKeyRef:
+              name: redis-config
+              key: REDIS_MONITORING_PERIOD
+        - name: FUNCTION_HANDLER
+          valueFrom:
+            configMapKeyRef:
+              name: redis-config
+              key: FUNCTION_HANDLER
+      volumes:
+      - name: pyfile
+        configMap:
+          name: pyfile
+      - name: zipfile
+        configMap:
+          name: zipfile

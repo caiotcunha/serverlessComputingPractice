@@ -1,0 +1,12 @@
+apiVersion: v1
+data:
+  FUNCTION_HANDLER: handlerNew
+  REDIS_INPUT_KEY: metrics
+  REDIS_MONITORING_PERIOD: "15"
+kind: ConfigMap
+metadata:
+  creationTimestamp: "2025-11-29T19:32:01Z"
+  name: redis-config
+  namespace: caiocunha
+  resourceVersion: "26247341"
+  uid: 65e1a414-630a-40c3-abad-b1c7a8eb9c31
